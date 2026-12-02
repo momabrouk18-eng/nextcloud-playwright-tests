@@ -1,0 +1,78 @@
+# Nextcloud E2E Tests with Playwright
+
+End-to-end test automation for [Nextcloud](https://nextcloud.com), the open-source collaboration platform used by companies and public institutions across Europe.
+
+Built with **Playwright** and **TypeScript**. Nextcloud runs locally in **Docker**, so every test run starts from the same, known version of the app.
+
+> 🚧 **Work in progress.** I'm building this project step by step while learning test automation. Progress is tracked in the [test plan](TEST_PLAN.md).
+
+## What's covered so far
+
+| ID | Test | Type |
+|----|------|------|
+| AUTH-01 | User can log in with valid credentials | ✅ Positive |
+| AUTH-02 | User can't log in with a wrong password | ❌ Negative |
+
+The full list of 27 planned test cases (login, files, sharing, user management, API and accessibility) is in **[TEST_PLAN.md](TEST_PLAN.md)**.
+
+## Tech stack
+
+| Tool | Used for |
+|------|----------|
+| Playwright | Browser automation and test runner |
+| TypeScript | Test code |
+| Docker Compose | Running Nextcloud 31 locally (pinned version) |
+| dotenv | Keeping credentials out of the code |
+| Git & GitHub | Version control |
+
+## Project structure
+
+```
+├── tests/
+│   └── auth/
+│       └── login.spec.ts      # Login tests (AUTH-xx)
+├── docker-compose.yml         # Starts Nextcloud on http://localhost:8080
+├── playwright.config.ts       # Playwright settings (base URL, browsers, reports)
+├── TEST_PLAN.md               # All planned test cases and their status
+└── .env                       # Admin credentials (not committed)
+```
+
+## Run it yourself
+
+**Requirements:** Node.js and Docker Desktop.
+
+1. Install the dependencies and browsers:
+   ```bash
+   npm install
+   npx playwright install
+   ```
+2. Create a `.env` file in the project root with your own test credentials:
+   ```
+   NEXTCLOUD_ADMIN_USER=admin
+   NEXTCLOUD_ADMIN_PASSWORD=choose-a-long-test-password
+   ```
+3. Start Nextcloud (the first start takes about a minute):
+   ```bash
+   docker compose up -d
+   ```
+4. Run the tests and open the report:
+   ```bash
+   npx playwright test --project=chromium
+   npx playwright show-report
+   ```
+5. Stop Nextcloud when you're done:
+   ```bash
+   docker compose stop
+   ```
+
+## Roadmap
+
+- [x] Project setup with Playwright and TypeScript
+- [x] Nextcloud in Docker
+- [x] Test plan
+- [x] First login tests (positive and negative)
+- [ ] Page Object Model
+- [ ] File and sharing tests
+- [ ] API tests
+- [ ] Accessibility tests with axe-core
+- [ ] CI with GitHub Actions
