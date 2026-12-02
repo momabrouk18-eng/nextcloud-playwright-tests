@@ -4,10 +4,18 @@ import { defineConfig, devices } from '@playwright/test';
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+// Load the "dotenv" library I installed with `npm install -D dotenv`.
+// Its job: read the .env file and put its values into process.env.
+import dotenv from 'dotenv';
 
+// "path" is built into Node.js. It builds file paths that work on any OS (Windows, Mac, Linux).
+import path from 'path';
+
+// Read the .env file that sits next to this config file.
+// __dirname = the folder this file is in (C:\code\my-nextcloud-tests).
+// After this line, NEXTCLOUD_ADMIN_USER and NEXTCLOUD_ADMIN_PASSWORD are available
+// in every test as process.env.NEXTCLOUD_ADMIN_USER and process.env.NEXTCLOUD_ADMIN_PASSWORD.
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -25,9 +33,10 @@ export default defineConfig({
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
-
+    // The address of my Nextcloud (started by docker-compose.yml on port 8080).
+    // Every page.goto('/something') in my tests is added to this,
+    // so page.goto('/login') opens http://localhost:8080/login.
+    baseURL: 'http://localhost:8080',
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
