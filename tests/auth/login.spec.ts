@@ -2,41 +2,67 @@
 import { test, expect } from '@playwright/test';
 
 // A group of related tests. In the HTML report they appear together under "Authentication".
-// All my login tests (AUTH-01 to AUTH-05 in TEST_PLAN.md) will live inside this group.
+// All my login tests (AUTH-01 to AUTH-05 in TEST_PLAN.md) live inside this group.
 test.describe('Authentication', () => {
 
-    // One test. The "AUTH-01" in its name matches the ID in my TEST_PLAN.md,
-    // so anyone can find which planned case this code covers.
-    // { page } asks Playwright for a fresh browser tab (new for every test, so my tests don't affect each other).
-    test('AUTH-01: user can log in with valid credentials', async ({ page }) => {
+  // beforeEach runs BEFORE EVERY test inside this describe block.
+  // Both of my tests start on the login page, so I open it here once
+  // instead of repeating page.goto('/login') in each test (DRY: Don't Repeat Yourself).
+  // It gets its own fresh { page }, the same one the test will then use.
+  test.beforeEach(async ({ page }) => {
+    // '/login' is added to baseURL from playwright.config.ts → http://localhost:8080/login
+    await page.goto('/login');
+  });
 
-        // ---------- Arrange: get to the starting point ----------
+  // AUTH-01 in my TEST_PLAN.md: the happy path (positive test).
+  test('AUTH-01: user can log in with valid credentials', async ({ page }) => {
 
-        // Open the login page. '/login' is added to baseURL from playwright.config.ts
-        // → http://localhost:8080/login
-        // "await" = wait until the page has loaded before going to the next line.
-        await page.goto('/login');
+    // ---------- Arrange ----------
+    // Nothing to do here: beforeEach already opened the login page.
 
-        // ---------- Act: do what the user does ----------
+    // ---------- Act ----------
 
-        // Find the textbox labelled "Account name or email" (I took the name from the page snapshot)
-        // and type the admin username into it.
-        // process.env.NEXTCLOUD_ADMIN_USER comes from my .env (loaded by dotenv in playwright.config.ts).
-        // The "!" tells TypeScript: "trust me, this value is not empty".
-        await page.getByRole('textbox', { name: 'Account name or email' }).fill(process.env.NEXTCLOUD_ADMIN_USER!);
+    // Type the admin username. The value comes from my .env (loaded by dotenv in playwright.config.ts).
+    // The "!" tells TypeScript: "trust me, this value is not empty".
+    await page.getByRole('textbox', { name: 'Account name or email' }).fill(process.env.NEXTCLOUD_ADMIN_USER!);
 
-        // Same for the password textbox. The value comes from NEXTCLOUD_ADMIN_PASSWORD in my .env.
-        // The password never appears in my code, so it never reaches GitHub.
-        await page.getByRole('textbox', { name: 'Password' }).fill(process.env.NEXTCLOUD_ADMIN_PASSWORD!);
+    // Type the correct admin password, also from my .env. It never appears in my code.
+    await page.getByRole('textbox', { name: 'Password' }).fill(process.env.NEXTCLOUD_ADMIN_PASSWORD!);
 
-        // Click the "Log in" button to submit the form.
-        await page.getByRole('button', { name: 'Log in' }).click();
+    // Submit the login form.
+    await page.getByRole('button', { name: 'Log in' }).click();
 
-        // ---------- Assert: check the result ----------
+    // ---------- Assert ----------
 
-        // After a successful login Nextcloud opens a page like /apps/dashboard/.
-        // If the login failed, I would still be on /login, so this check would fail.
-        // /\/apps\// is a pattern meaning "the URL contains /apps/" (the "\" before each "/" is required inside /.../).
-        await expect(page).toHaveURL(/\/apps\//);
-    });
+    // A successful login opens a page under /apps/ (for example /apps/dashboard/).
+    await expect(page).toHaveURL(/\/apps\//);
+  });
+
+  // AUTH-02 in my TEST_PLAN.md: the same flow with a wrong password (negative test).
+  test('AUTH-02: user can\'t log in with a wrong password', async ({ page }) => {
+
+    // ---------- Arrange ----------
+    // beforeEach already opened the login page.
+
+    // ---------- Act ----------
+
+    // A real username, so the ONLY thing wrong in this test is the password.
+    // If I used a wrong username too, I wouldn't know which one caused the failure.
+    await page.getByRole('textbox', { name: 'Account name or email' }).fill(process.env.NEXTCLOUD_ADMIN_USER!);
+
+    // A password that is definitely wrong. It's not a secret, so it's fine to write it in the code.
+    await page.getByRole('textbox', { name: 'Password' }).fill('definitely-wrong-password');
+
+    // Try to log in.
+    await page.getByRole('button', { name: 'Log in' }).click();
+
+    // ---------- Assert ----------
+
+    // 1. Nextcloud tells the user what went wrong. I took this exact text from the page after a failed login.
+    //    This proves Nextcloud really rejected the password (not that the page just did nothing).
+    await expect(page.getByText('Wrong login or password.')).toBeVisible();
+
+    // 2. The user is still on the login page and did NOT get into the app.
+    await expect(page).toHaveURL(/\/login/);
+  });
 });
