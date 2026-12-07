@@ -65,4 +65,57 @@ test.describe('Authentication', () => {
     // 2. The user is still on the login page and did NOT get into the app.
     await expect(page).toHaveURL(/\/login/);
   });
+  
+  // AUTH-03 in my TEST_PLAN.md: login with an empty field (negative test).
+  // Both cases do the exact same steps, only the data changes.
+  // So I keep the data in one array and let a loop create one test per case (data-driven testing).
+  const emptyFieldCases = [
+    // Case 1: I leave the username empty and type any password.
+    // emptyField = the label of the field I expect the browser to complain about.
+    { caseName: 'empty username', username: '', password: 'any-password', emptyField: 'Account name or email' },
+
+    // Case 2: I type a real username and leave the password empty.
+    { caseName: 'empty password', username: 'admin', password: '', emptyField: 'Password' },
+  ];
+
+  // The loop runs once per case, so Playwright sees 2 separate tests in the report.
+  for (const testCase of emptyFieldCases) {
+
+    // The backticks `...` make a template literal: ${testCase.caseName} is replaced by the case name,
+    // so each test gets its own unique title (Playwright doesn't allow two tests with the same title).
+    test(`AUTH-03: user can't log in with an ${testCase.caseName}`, async ({ page }) => {
+
+      // ---------- Arrange ----------
+      // Nothing to do here: beforeEach already opened the login page.
+
+      // ---------- Act ----------
+
+      // Type the username from this case. For case 1 it's '' so the field stays empty.
+      await page.getByRole('textbox', { name: 'Account name or email' }).fill(testCase.username);
+
+      // Type the password from this case. For case 2 it's '' so the field stays empty.
+      await page.getByRole('textbox', { name: 'Password' }).fill(testCase.password);
+
+      // Try to log in.
+      await page.getByRole('button', { name: 'Log in' }).click();
+
+      // ---------- Assert ----------
+
+      // 1. Find the field that I left empty in this case (its label comes from emptyField).
+      const emptyField = page.getByRole('textbox', { name: testCase.emptyField });
+
+      //    evaluate() runs my small function INSIDE the browser on that input element.
+      //    checkValidity() is a built-in browser function: it returns false when a "required" field is empty.
+      //    So false here means: the browser itself blocked the form because of this empty field.
+      const isValid = await emptyField.evaluate((input: HTMLInputElement) => input.checkValidity());
+      expect(isValid).toBe(false);
+
+      // 2. The user is still on the login page and did NOT get into the app.
+      await expect(page).toHaveURL(/\/login/);
+
+      // 3. The form never reached the server, so Nextcloud's "wrong password" message must NOT appear.
+      //    This shows the difference from AUTH-02, where the server rejected the password.
+      await expect(page.getByText('Wrong login or password.')).toBeHidden();
+    });
+  }
 });

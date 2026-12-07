@@ -12,6 +12,7 @@ Built with **Playwright** and **TypeScript**. Nextcloud runs locally in **Docker
 |----|------|------|
 | AUTH-01 | User can log in with valid credentials | ✅ Positive |
 | AUTH-02 | User can't log in with a wrong password | ❌ Negative |
+| AUTH-03 | User can't log in with an empty username or password | ❌ Negative |
 
 The full list of 27 planned test cases (login, files, sharing, user management, API and accessibility) is in **[TEST_PLAN.md](TEST_PLAN.md)**.
 
