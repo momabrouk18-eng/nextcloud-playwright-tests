@@ -43,7 +43,7 @@ Verify the core user journeys of Nextcloud (authentication, file management, sha
 | AUTH-02 | User can't log in with a wrong password              | Negative | High     | Automated |
 | AUTH-03 | User can't log in with an empty username or password | Negative | Medium   | Automated |
 | AUTH-04 | User can log out and is redirected to the login page | Positive | Medium   | Automated |
-| AUTH-05 | Logged-out user can't open the Files app by URL      | Negative | High     | Planned   |
+| AUTH-05 | Logged-out user can't open the Files app by URL      | Negative | High     | Automated |
 
 ### Files
 | ID      | Test case                                                               | Type     | Priority | Status  |

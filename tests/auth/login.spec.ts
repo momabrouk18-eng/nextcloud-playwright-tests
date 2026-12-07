@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Authentication', () => {
 
   // beforeEach runs BEFORE EVERY test inside this describe block.
-  // Both of my tests start on the login page, so I open it here once
+  // All my login tests start on the login page, so I open it here once
   // instead of repeating page.goto('/login') in each test (DRY: Don't Repeat Yourself).
   // It gets its own fresh { page }, the same one the test will then use.
   test.beforeEach(async ({ page }) => {
@@ -74,8 +74,8 @@ test.describe('Authentication', () => {
     // emptyField = the label of the field I expect the browser to complain about.
     { caseName: 'empty username', username: '', password: 'any-password', emptyField: 'Account name or email' },
 
-    // Case 2: I type a real username and leave the password empty.
-    { caseName: 'empty password', username: 'admin', password: '', emptyField: 'Password' },
+    // Case 2: I type the real username from my .env and leave the password empty.
+    { caseName: 'empty password', username: process.env.NEXTCLOUD_ADMIN_USER!, password: '', emptyField: 'Password' },
   ];
 
   // The loop runs once per case, so Playwright sees 2 separate tests in the report.
@@ -151,6 +151,32 @@ test.describe('Authentication', () => {
 
     // 2. The login form is shown again. I check the heading the user actually sees,
     //    not only the URL, so I know the page really loaded.
+    await expect(page.getByRole('heading', { name: 'Log in to Nextcloud' })).toBeVisible();
+  });
+
+  // AUTH-05 in my TEST_PLAN.md: a security check (negative test).
+  // Someone who is NOT logged in types the Files URL directly into the browser.
+  // Nextcloud must not show the files; it must send them to the login page instead.
+  test('AUTH-05: logged-out user can\'t open the Files app by URL', async ({ page }) => {
+
+    // ---------- Arrange ----------
+    // Nothing to do: every Playwright test starts with a fresh browser context (no cookies),
+    // so this page is already logged out. beforeEach opened /login, but I go somewhere else next.
+
+    // ---------- Act ----------
+
+    // Try to open the Files app directly, without logging in.
+    // '/apps/files' is added to baseURL from playwright.config.ts → http://localhost:8080/apps/files
+    await page.goto('/apps/files');
+
+    // ---------- Assert ----------
+
+    // 1. Nextcloud redirected me to the login page instead of showing the files.
+    //    redirect_url is how Nextcloud remembers where I wanted to go, so it can send me there after login.
+    //    Checking it proves this redirect happened because I asked for Files (not just any login page).
+    await expect(page).toHaveURL(/\/login\?redirect_url=\/apps\/files/);
+
+    // 2. The login form is what the user sees, not the file list.
     await expect(page.getByRole('heading', { name: 'Log in to Nextcloud' })).toBeVisible();
   });
 });
