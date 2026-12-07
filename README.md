@@ -31,6 +31,9 @@ The full list of 27 planned test cases (login, files, sharing, user management, 
 ## Project structure
 
 ```
+├── pages/                     # Page Objects: locators and actions for each part of the UI
+│   ├── LoginPage.ts           # Login page
+│   └── UserMenu.ts            # User menu (logout)
 ├── tests/
 │   └── auth/
 │       └── login.spec.ts      # Login tests (AUTH-xx)
@@ -74,7 +77,7 @@ The full list of 27 planned test cases (login, files, sharing, user management, 
 - [x] Nextcloud in Docker
 - [x] Test plan
 - [x] First login tests (positive and negative)
-- [ ] Page Object Model
+- [x] Page Object Model
 - [ ] File and sharing tests
 - [ ] API tests
 - [ ] Accessibility tests with axe-core
