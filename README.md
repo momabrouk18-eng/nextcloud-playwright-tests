@@ -8,35 +8,43 @@ Built with **Playwright** and **TypeScript**. Nextcloud runs locally in **Docker
 
 ## What's covered so far
 
-| ID | Test | Type |
-|----|------|------|
-| AUTH-01 | User can log in with valid credentials | ✅ Positive |
-| AUTH-02 | User can't log in with a wrong password | ❌ Negative |
+| ID      | Test                                                 | Type       |
+| ------- | ---------------------------------------------------- | ---------- |
+| AUTH-01 | User can log in with valid credentials               | ✅ Positive |
+| AUTH-02 | User can't log in with a wrong password              | ❌ Negative |
 | AUTH-03 | User can't log in with an empty username or password | ❌ Negative |
 | AUTH-04 | User can log out and is redirected to the login page | ✅ Positive |
-| AUTH-05 | Logged-out user can't open the Files app by URL | ❌ Negative |
+| AUTH-05 | Logged-out user can't open the Files app by URL      | ❌ Negative |
+| FILE-01 | User can upload text, image and PDF files            | ✅ Positive |
+| FILE-02 | Uploaded file is still there after a page reload     | ✅ Positive |
 
 The full list of 27 planned test cases (login, files, sharing, user management, API and accessibility) is in **[TEST_PLAN.md](TEST_PLAN.md)**.
 
 ## Tech stack
 
-| Tool | Used for |
-|------|----------|
-| Playwright | Browser automation and test runner |
-| TypeScript | Test code |
+| Tool           | Used for                                      |
+| -------------- | --------------------------------------------- |
+| Playwright     | Browser automation and test runner            |
+| TypeScript     | Test code                                     |
 | Docker Compose | Running Nextcloud 31 locally (pinned version) |
-| dotenv | Keeping credentials out of the code |
-| Git & GitHub | Version control |
+| dotenv         | Keeping credentials out of the code           |
+| Git & GitHub   | Version control                               |
 
 ## Project structure
 
 ```
 ├── pages/                     # Page Objects: locators and actions for each part of the UI
 │   ├── LoginPage.ts           # Login page
-│   └── UserMenu.ts            # User menu (logout)
+│   ├── UserMenu.ts            # User menu (logout)
+│   └── FilesPage.ts           # Files app (upload, file list)
 ├── tests/
-│   └── auth/
-│       └── login.spec.ts      # Login tests (AUTH-xx)
+│   ├── auth/
+│   │   └── login.spec.ts      # Login tests (AUTH-xx)
+│   └── files/
+│       └── files.spec.ts      # File tests (FILE-xx)
+├── utils/
+│   └── nextcloudApi.ts        # API helpers (cleanup through WebDAV)
+├── test-data/                 # Sample files for upload tests
 ├── docker-compose.yml         # Starts Nextcloud on http://localhost:8080
 ├── playwright.config.ts       # Playwright settings (base URL, browsers, reports)
 ├── TEST_PLAN.md               # All planned test cases and their status

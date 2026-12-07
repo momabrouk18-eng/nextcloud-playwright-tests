@@ -48,8 +48,8 @@ Verify the core user journeys of Nextcloud (authentication, file management, sha
 ### Files
 | ID      | Test case                                                               | Type     | Priority | Status  |
 | ------- | ----------------------------------------------------------------------- | -------- | -------- | ------- |
-| FILE-01 | User can upload files of different types (image, PDF, text)             | Positive | High     | Planned |
-| FILE-02 | Uploaded file appears in the file list                                  | Positive | High     | Planned |
+| FILE-01 | User can upload files of different types (image, PDF, text)             | Positive | High     | Automated |
+| FILE-02 | Uploaded file appears in the file list                                  | Positive | High     | Automated |
 | FILE-03 | User can create a new folder                                            | Positive | Medium   | Planned |
 | FILE-04 | User can rename a file                                                  | Positive | Medium   | Planned |
 | FILE-05 | User can delete a file and it moves to Deleted files                    | Positive | Medium   | Planned |
