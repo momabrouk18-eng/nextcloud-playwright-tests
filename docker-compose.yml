@@ -8,3 +8,14 @@ services:
       NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER}
       NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
       NEXTCLOUD_TRUSTED_DOMAINS: localhost
+      # I point Nextcloud to the Redis service below. The official image then uses Redis for file locking.
+      # Without it, locks are kept in the database and can stay stuck, so deleting or renaming a file
+      # right after Nextcloud made its preview failed with "423 Locked".
+      REDIS_HOST: redis
+    # Start Redis before Nextcloud.
+    depends_on:
+      - redis
+
+  # Redis is a fast in-memory store. Nextcloud's documentation recommends it for file locking.
+  redis:
+    image: redis:7-alpine

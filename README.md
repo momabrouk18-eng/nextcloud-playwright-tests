@@ -17,6 +17,10 @@ Built with **Playwright** and **TypeScript**. Nextcloud runs locally in **Docker
 | AUTH-05 | Logged-out user can't open the Files app by URL      | ❌ Negative |
 | FILE-01 | User can upload text, image and PDF files            | ✅ Positive |
 | FILE-02 | Uploaded file is still there after a page reload     | ✅ Positive |
+| FILE-03 | User can create a new folder                         | ✅ Positive |
+| FILE-04 | User can rename a file                               | ✅ Positive |
+| FILE-05 | Deleted file moves to Deleted files                  | ✅ Positive |
+| FILE-06 | Uploading an existing file name shows a conflict     | ❌ Negative |
 
 The full list of 27 planned test cases (login, files, sharing, user management, API and accessibility) is in **[TEST_PLAN.md](TEST_PLAN.md)**.
 
@@ -27,6 +31,7 @@ The full list of 27 planned test cases (login, files, sharing, user management, 
 | Playwright     | Browser automation and test runner            |
 | TypeScript     | Test code                                     |
 | Docker Compose | Running Nextcloud 31 locally (pinned version) |
+| Redis          | File locking for Nextcloud (no stuck locks)   |
 | dotenv         | Keeping credentials out of the code           |
 | Git & GitHub   | Version control                               |
 
@@ -36,16 +41,17 @@ The full list of 27 planned test cases (login, files, sharing, user management, 
 ├── pages/                     # Page Objects: locators and actions for each part of the UI
 │   ├── LoginPage.ts           # Login page
 │   ├── UserMenu.ts            # User menu (logout)
-│   └── FilesPage.ts           # Files app (upload, file list)
+│   ├── FilesPage.ts           # Files app (upload, folders, rename, delete)
+│   └── DeletedFilesPage.ts    # Deleted files (trash)
 ├── tests/
 │   ├── auth/
 │   │   └── login.spec.ts      # Login tests (AUTH-xx)
 │   └── files/
 │       └── files.spec.ts      # File tests (FILE-xx)
 ├── utils/
-│   └── nextcloudApi.ts        # API helpers (cleanup through WebDAV)
+│   └── nextcloudApi.ts        # WebDAV API helpers (test data setup and cleanup)
 ├── test-data/                 # Sample files for upload tests
-├── docker-compose.yml         # Starts Nextcloud on http://localhost:8080
+├── docker-compose.yml         # Starts Nextcloud (http://localhost:8080) and Redis
 ├── playwright.config.ts       # Playwright settings (base URL, browsers, reports)
 ├── TEST_PLAN.md               # All planned test cases and their status
 └── .env                       # Admin credentials (not committed)
@@ -86,7 +92,8 @@ The full list of 27 planned test cases (login, files, sharing, user management, 
 - [x] Test plan
 - [x] First login tests (positive and negative)
 - [x] Page Object Model
-- [ ] File and sharing tests
+- [x] File tests
+- [ ] Sharing tests
 - [ ] API tests
 - [ ] Accessibility tests with axe-core
 - [ ] CI with GitHub Actions

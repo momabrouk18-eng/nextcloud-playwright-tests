@@ -25,6 +25,7 @@ Verify the core user journeys of Nextcloud (authentication, file management, sha
 | ----------- | ---------------------------------------------------- |
 | Application | Nextcloud 31 (official Docker image, pinned version) |
 | Database    | SQLite                                               |
+| Locking     | Redis (file locking, so files don't stay locked)     |
 | Browsers    | Chromium, Firefox, WebKit                            |
 | Framework   | Playwright + TypeScript                              |
 | CI          | GitHub Actions                                       |
@@ -46,14 +47,14 @@ Verify the core user journeys of Nextcloud (authentication, file management, sha
 | AUTH-05 | Logged-out user can't open the Files app by URL      | Negative | High     | Automated |
 
 ### Files
-| ID      | Test case                                                               | Type     | Priority | Status  |
-| ------- | ----------------------------------------------------------------------- | -------- | -------- | ------- |
+| ID      | Test case                                                               | Type     | Priority | Status    |
+| ------- | ----------------------------------------------------------------------- | -------- | -------- | --------- |
 | FILE-01 | User can upload files of different types (image, PDF, text)             | Positive | High     | Automated |
-| FILE-02 | Uploaded file appears in the file list                                  | Positive | High     | Automated |
-| FILE-03 | User can create a new folder                                            | Positive | Medium   | Planned |
-| FILE-04 | User can rename a file                                                  | Positive | Medium   | Planned |
-| FILE-05 | User can delete a file and it moves to Deleted files                    | Positive | Medium   | Planned |
-| FILE-06 | Uploading a file with an existing name asks how to resolve the conflict | Negative | Medium   | Planned |
+| FILE-02 | Uploaded file is still in the list after a page reload                  | Positive | High     | Automated |
+| FILE-03 | User can create a new folder                                            | Positive | Medium   | Automated |
+| FILE-04 | User can rename a file                                                  | Positive | Medium   | Automated |
+| FILE-05 | User can delete a file and it moves to Deleted files                    | Positive | Medium   | Automated |
+| FILE-06 | Uploading a file with an existing name asks how to resolve the conflict | Negative | Medium   | Automated |
 
 ### Sharing
 | ID       | Test case                                                      | Type     | Priority | Status  |
