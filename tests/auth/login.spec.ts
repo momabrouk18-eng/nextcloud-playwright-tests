@@ -65,7 +65,7 @@ test.describe('Authentication', () => {
     // 2. The user is still on the login page and did NOT get into the app.
     await expect(page).toHaveURL(/\/login/);
   });
-  
+
   // AUTH-03 in my TEST_PLAN.md: login with an empty field (negative test).
   // Both cases do the exact same steps, only the data changes.
   // So I keep the data in one array and let a loop create one test per case (data-driven testing).
@@ -118,4 +118,39 @@ test.describe('Authentication', () => {
       await expect(page.getByText('Wrong login or password.')).toBeHidden();
     });
   }
+
+  // AUTH-04 in my TEST_PLAN.md: the user can log out (positive test).
+  test('AUTH-04: user can log out and is redirected to the login page', async ({ page }) => {
+
+    // ---------- Arrange ----------
+    // To test logout, I first need to be logged in.
+    // These are the same 3 login steps as AUTH-01. I repeat them on purpose for now:
+    // later I'll move them into a Page Object (LoginPage) so every test can reuse them in one line.
+    await page.getByRole('textbox', { name: 'Account name or email' }).fill(process.env.NEXTCLOUD_ADMIN_USER!);
+    await page.getByRole('textbox', { name: 'Password' }).fill(process.env.NEXTCLOUD_ADMIN_PASSWORD!);
+    await page.getByRole('button', { name: 'Log in' }).click();
+
+    // I make sure the login really worked before I go on.
+    // Without this check, if login failed, the test would fail later on the logout step
+    // and the error message would point me to the wrong place.
+    await expect(page).toHaveURL(/\/apps\//);
+
+    // ---------- Act ----------
+
+    // Open the user menu (the avatar in the top-right corner).
+    // In the page snapshot it's a button called "Settings menu".
+    await page.getByRole('button', { name: 'Settings menu' }).click();
+
+    // Click "Log out" inside that menu. It's a link (role "link"), not a button.
+    await page.getByRole('link', { name: 'Log out' }).click();
+
+    // ---------- Assert ----------
+
+    // 1. After logout Nextcloud sends me back to the login page.
+    await expect(page).toHaveURL(/\/login/);
+
+    // 2. The login form is shown again. I check the heading the user actually sees,
+    //    not only the URL, so I know the page really loaded.
+    await expect(page.getByRole('heading', { name: 'Log in to Nextcloud' })).toBeVisible();
+  });
 });
